@@ -119,9 +119,9 @@ article strong{font-size:38px;color:#d64923}
 @media(max-height:540px) and (orientation:landscape){#keys button{font-size:14px;gap:3px}#keys svg{width:22px}}
 
 #keys button:last-child{margin-left:clamp(4px,1vw,12px)}
-#keys button.retry{background:#a2ebdf}
-#keys button.retry svg{transform:rotate(-10deg)}
-#keys button.retry #prompt{color:#193d36}
+
+
+
 #panel button{text-wrap:balance;word-break:keep-all}
 #veil.incoming{background:#34183040;backdrop-filter:blur(1px)}
 #veil.incoming article{width:min(86%,344px);background:#193d39;color:#fff7db;border:5px solid var(--ink);box-shadow:0 8px var(--ink),inset 0 0 0 2px #517d6b;padding:18px 22px 25px}
@@ -165,7 +165,7 @@ article strong{font-size:38px;color:#d64923}
 .night #keys button:nth-child(4){background:#ffdd82}
 .night #keys button:nth-child(2){background:#ffdbd8}
 .night #keys button:nth-child(3){background:#b0e6df}
-.night #keys button.retry{background:#78ead0}
+
 .night #words{text-wrap:balance}
 #destination{position:absolute;left:max(10px,env(safe-area-inset-left));top:var(--edge);display:flex;align-items:center;gap:9px;background:#12192b;border:3px solid #475063;box-shadow:0 3px #14132c;border-radius:10px;color:#93ffdc;padding:7px 12px;font-size:clamp(16px,2.3vh,23px);white-space:nowrap;text-shadow:0 0 9px #52ffff70;letter-spacing:.01em;pointer-events:none}
 #destination b{font:900 15px monospace;color:#ffc36e}
@@ -204,6 +204,28 @@ article strong{font-size:38px;color:#d64923}
  .night .start{padding:6px 9px}
  .night #start{padding:3px 12px}
 }
+
+/* The status strip shares the upper rim of the subtitle box. */
+#misses{position:absolute;right:10px;top:-18px;display:flex;align-items:center;gap:clamp(8px,1.25vw,18px);border:2px solid var(--ink);border-radius:20px;background:#302639;padding:5px 12px;color:#fff4e2;white-space:nowrap;line-height:1.25;font-size:clamp(12px,1.8vh,16px);letter-spacing:-.045em;pointer-events:none;font-variant-numeric:tabular-nums}
+#misses b{color:#a4efde;font-weight:900}
+#misses .warn b{color:#ffda77}
+#misses .danger{color:#ffbaa9}
+#misses .danger b{background:#ffac91;border-radius:5px;color:#481a2b;padding:1px 3px}
+#keys button:disabled{opacity:.56;filter:saturate(.65)}
+#keys button.chosen:disabled{opacity:1;filter:none;box-shadow:0 3px var(--ink),inset 0 0 0 4px #168667;position:relative}
+#keys button.chosen::after{content:'✓';position:absolute;right:-3px;top:-6px;width:19px;line-height:19px;border-radius:50%;color:white;font:900 15px/19px system-ui;background:#126a54}
+#keys button{touch-action:none}
+#bell{z-index:1}
+#veil{z-index:3}
+#sound{z-index:2}
+@media(max-width:490px){
+ #misses{top:-16px;right:3px;gap:6px;font-size:clamp(10px,3.1vw,14px);padding:5px 7px}
+ #line .who{left:4px;top:-16px;padding:4px 10px;font-size:13px}
+ #misses .danger b{padding:1px}
+}
+@media(max-height:540px) and (orientation:landscape){
+ #misses{top:-23px;padding:2px 8px;font-size:11px}
+}
 </style>
 </head>
 <body>
@@ -237,7 +259,7 @@ article strong{font-size:38px;color:#d64923}
 <button id="pause" aria-label="일시 정지">Ⅱ</button>
 </header>
 <div id="lower">
-<div id="line"><span class="who">준호</span><div id="words"></div></div>
+<div id="line"><span class="who">준호</span><div id="misses" role="status" aria-label="누적 실수" aria-live="polite"></div><div id="words"></div></div>
 <div id="keys">
 <button data-a="0"><svg viewBox="0 0 50 50"><circle cx="23" cy="26" r="18" fill="#ffce52"/><path d="M13 24l4 -3 4 3m5 0 4 -3 4 3M16 30q7 9 14 0M40 4v12m-5 -5 5 5 5 -5" fill="none"/></svg>끄덕<kbd>A</kbd></button>
 <button data-a="1"><svg viewBox="0 0 50 50"><path d="M25 43C18 37 1 27 5 15Q11 0 25 13Q40 0 45 15C50 26 33 38 25 43Z" fill="#fc7777"/><path d="M11 19Q11 15 15 14" stroke="#fff" fill="none"/></svg>공감<kbd>S</kbd></button>
@@ -350,7 +372,7 @@ function judge(i,at,key,physical,responded){
   if(physical)return 'action';
   return !responded&&line.best===SLAP&&at>=line.from?'hit':'invalid'
  }
- if(at<line.from){
+ if(at<line.from-(line.best===SLAP?0:.62)){
   if(i===13&&key===MORE&&at>=.77&&at<1.42)return 'aside';
   if(key===NOD&&line.breath&&at>=line.breath[0]&&at<=line.breath[1])return 'aside';
   return 'interrupt'
@@ -420,11 +442,9 @@ function makeCaption(text,cues){
  });
  return {text,times,ends}
 }
-let captions,resumedCaptions;
+let captions;
 function prepareCaptions(){
  captions=story.map(({first,last,cues},i)=>makeCaption(first+' '+last,cues||lineCues[i]));
- resumedCaptions=story.map(({first,last,cues},i)=>
-  makeCaption(last,(cues||lineCues[i]).split(' ').slice(first.split(' ').length).join(' ')))
 }
 prepareCaptions();
 let playingCaption=null;
@@ -820,6 +840,38 @@ function callOverlay(){
  else if(state==='talking')dialog('<b>엄마와 통화 중</b><h2>“응, 엄마.”</h2><p class="calltext">“오는 길에 우유 사 갈게.”</p>');
  else dialog('')
 }
+</script><script>// Keep the limits separate: the three dialogue rules and the physical cue
+// each have their own cumulative failure condition.
+function showMisses(cuts,wrong,quiet,miss,bus){
+ const bar=$('misses');
+ const names=['말끊기','오답','침묵',bus?'손 놓침':'행동 놓침'];
+ const values=[cuts,wrong,quiet,miss];
+ const key=values.join('-');
+ if(bar.dataset.counts===key)return;
+ bar.dataset.counts=key;
+ bar.innerHTML=values.map((n,i)=>{
+  const limit=i===3?2:3;
+  return '<span class="'+(n>=limit-1?'danger':n?'warn':'')+'">'+names[i]+' <b>'+n+'/'+limit+'</b></span>'
+ }).join('')
+}
+function markResponse(key=null,allowSlap=false){
+ for(const button of $('keys').children){
+  const value=Number(button.dataset.reply??button.dataset.a);
+  button.classList.toggle('chosen',key===value);
+  button.disabled=key!==null&&!(allowSlap&&value===SLAP)
+ }
+}
+// A fast tap should be accepted at contact, not rejected if the deadline
+// passes between touch-down and release. Keyboard and assistive clicks stay usable.
+function bindOptions(panel,select){
+ panel.onpointerdown=e=>{
+  if(e.button!==0||e.isPrimary===false)return;
+  const {answer,q}=e.target.dataset;
+  const slot=answer??q;
+  if(slot===undefined)return;
+  e.preventDefault();select(Number(slot))
+ }
+}
 </script><script>'use strict';
 const nightRide=new URLSearchParams(location.search).get('ep')==='2';
 let ac,out,mix,voice,bed,prop,analyser,levels,clips,loaded=false,muted=false;
@@ -901,11 +953,12 @@ function changeState(next){
  state=next;
  document.querySelector('.who').textContent=state==='callReply'&&phoneAction===2&&idx===7?'나':'준호';
  $('veil').classList.toggle('incoming',state==='phone');
- if(state!=='play')repeatPrompt(false);
+ showMisses(interrupts,errors,silences,missedActs,false);
  $('play').classList.toggle('retaliate',['owner','counter','depart'].includes(state));
  $('pause').hidden=['owner','counter','windup','depart','farewell'].includes(state);
  $('play').classList.toggle('leaving',state==='farewell');
- for(const key of $('keys').children)key.disabled=state!=='play';
+ markResponse();
+ if(state!=='play')for(const key of $('keys').children)key.disabled=true;
 }
 function stopLine(){
  voice?.a.stop();prop?.a.stop();prop=null;
@@ -914,15 +967,9 @@ function stopLine(){
 function actionAge(){return state==='play'?t-actStart:heldAge}
 let gentle=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let strikes=0,badRun=0,guestTarget='',styleCounts=[],lastQuery='',lastReply='';
-let deadline=0,branch='',repeatUsed=false,canRepeat=false,heardNoise=false;
-let ending='',postHit=null,noiseAt=-1;
-const moreKey=document.querySelector('[data-a="2"]');
-function repeatPrompt(on){
- if(on===canRepeat)return;
- canRepeat=on;
- $('prompt').textContent=on?'뭐라고?':'그래서?';
- moreKey.classList.toggle('retry',on)
-}
+let deadline=0,branch='';
+const LINE_END=8.25;
+let ending='',postHit=null;
 function disapprove(target){
  no=t;guestTarget=target;badRun++
 }
@@ -942,7 +989,7 @@ function continueStory(){if(idx===callAt&&!callMade)receiveCall();else setLine(i
 function playPart(i,u=0){
  const line=story[i],alt=line.start!==undefined;
  const track=alt?12:i>>2,start=alt?line.start:(i%4)*5.75;
- const cap=u>=line.cut?resumedCaptions[i]:captions[i];
+ const cap=captions[i];
  if(u>=5.55)beginCaption(cap,t,u);
  else speak(track,start+u,5.55-u,cap,u)
 }
@@ -954,16 +1001,15 @@ function setLine(i,u=0,continuing=false){
  idx=i;lineStart=t-u;changeState('play');
  if(!continuing){
   responded=aside=caught=false;choice=-1;actStart=t;heldAge=0;
-  repeatUsed=heardNoise=false;noiseAt=-1;branch='';lastInput=-1
+  branch='';lastInput=-1
  }else actStart=t-heldAge;
- deadline=lineStart+7.5;
+ deadline=lineStart+LINE_END;
  mood=story[i].best===EMPATHY?'low':'normal';
  playPart(i,u);
  const noise=distractions[i];
- if(noise&&!repeatUsed&&!heardNoise&&u<noise.time){
+ if(noise&&u<noise.time){
   const [start,level]=noise.source;
-  prop=play(9,start,1.78,level,1,noise.time-u);
-  noiseAt=lineStart+noise.time
+  prop=play(9,start,1.78,level*.68,1,noise.time-u)
  }
  if(!continuing&&['trash','tear','sugar'].includes(antics[i]?.id)){
   prop=play(9,4.92,.39,.27,1.55,antics[i].cue)
@@ -974,15 +1020,15 @@ function silence(){
  if(silences>=3){
   lost=true;mood='mad';changeState('farewell');say('leave');return
  }
- mood=silences===1?'low':'mad';changeState('warning');resumeAt=7.5;
+ mood=silences===1?'low':'mad';changeState('warning');resumeAt=LINE_END;
  say(silences===1?'listen':'respond')
 }
 function warning(type,u){
  heldAge=actionAge();stopLine();disapprove('player');mood='mad';
  if(type==='interrupt'){
-  interrupts++;resumeAt=u<story[idx].cut?0:story[idx].cut
+  interrupts++;resumeAt=u
  }else{
-  errors++;responded=true;resumeAt=7.5
+  errors++;responded=true;resumeAt=LINE_END
  }
  if(interrupts>=3||errors>=3){lost=true;retaliate();return}
  changeState('warning');say(type==='interrupt'?'cut':errors%2?'confused':'shocked')
@@ -990,18 +1036,13 @@ function warning(type,u){
 // Protect plot information if a punch or a gesture cuts the spoken line.
 // The pickup never opens a second response window.
 function pickup(verdict,u){
- const line=story[idx];
- if(verdict==='action'){
-  const firstEnd=captions[idx].times[line.first.match(/[가-힣]/g).length-1]/100;
-  if(u<firstEnd+.1)return 0;
-  if(u<captions[idx].times.at(-1)/100+.13)return line.cut;
- }
- if(verdict==='hit'){
-  if(idx===3&&u<4.9)return 'fuel';
-  if(idx===11&&u<(variant?5.12:4.97))return u<4.47?line.cut:4.39;
-  if(idx===15&&u<4.87)return 'down'
- }
- return null
+ // Resume at the actual cut, including in the middle of a clause. Only
+ // use a substitute punchline if none of that punchline has played yet.
+ const end=captions[idx].times.at(-1)/100+.13;
+ if(u>=end)return null;
+ if(verdict==='hit'&&idx===3&&u<4.44)return 'fuel';
+ if(verdict==='hit'&&idx===15&&u<4.2)return 'down';
+ return verdict==='action'||verdict==='hit'?u:null
 }
 function strike(verdict,u){
  stopLine();heldAge=actionAge();postHit=pickup(verdict,u);
@@ -1017,10 +1058,7 @@ function act(k){
  if(state!=='play'||idx!==before||t-lastInput<.13)return;
  lastInput=t;
  const u=t-lineStart;
- if(k===MORE&&canRepeat){
-  repeatUsed=true;aside=false;heldAge=actionAge();stopLine();repeatPrompt(false);
-  setLine(idx,0,true);return
- }
+ if(responded&&k!==SLAP)return;
  const physical=antics[idx]&&!caught&&actionAge()>=antics[idx].cue;
  let verdict=judge(idx,u,k,physical,responded);
  if(k===SLAP){strike(verdict,u);return}
@@ -1030,6 +1068,7 @@ function act(k){
  if(verdict==='aside')aside=true;
  else{
   responded=true;styleCounts[k]++;
+  markResponse(k,!!antics[idx]&&!caught);
   if(idx===7&&k===EMPATHY)branch='warm';
   if(idx===14&&k===OBJECT)branch='know';
   if(idx===4&&k===OBJECT)branch='protest';
@@ -1080,9 +1119,6 @@ function tick(){
  if(paused)return;
  updateCaption(t);
  if(state==='play'){
-  const u=t-lineStart;
-  if(noiseAt>=0&&t>=noiseAt)heardNoise=true;
-  repeatPrompt(heardNoise&&!repeatUsed&&!responded&&t>noiseAt+.7&&u<story[idx].from-.06);
   if(t<deadline)return;
   if(!responded&&(!aside||idx===23)&&!caught){
    if(antics[idx]&&missedActs===1){advance();return}
@@ -1112,7 +1148,7 @@ function tick(){
   break;
  case 'pickup':advance();break;
  case 'warning':
-  if(resumeAt>=7.5)advance();
+  if(resumeAt>=LINE_END)advance();
   else setLine(idx,resumeAt,true);
   break;
  case 'owner':
@@ -1145,12 +1181,13 @@ function pause(){
  paused=true;ac.suspend();$('veil').classList.remove('incoming');pauseUI()
 }
 function pauseUI(){
- dialog('<b>맞장구</b><h2>잠깐, 커피 한 모금</h2><p>듣고 있으면 끄덕, 마음이 쓰이면 공감.<br>뒷얘기가 궁금하면 그래서?<br>핑계가 뻔하면 아니지!</p><p>소음에 묻힌 말은 “뭐라고?”로 다시 들어 봐.<br>준호의 손과 뒷자리 손님도 슬쩍 봐 둬.</p><button class="setting" aria-pressed="'+gentle+'" data-go="motion">흔들림 줄이기　'+(gentle?'켬':'끔')+'</button><button data-go="resume" class="main">계속 듣기</button><button data-go="home">처음으로</button>')
+ dialog('<b>맞장구</b><h2>잠깐, 커피 한 모금</h2><p>듣고 있으면 끄덕, 마음이 쓰이면 공감.<br>뒷얘기가 궁금하면 그래서?<br>핑계가 뻔하면 아니지!</p><p>말을 끊어도 남은 대사만 이어서 들려.<br>준호의 손과 뒷자리 손님도 슬쩍 봐 둬.</p><button class="setting" aria-pressed="'+gentle+'" data-go="motion">흔들림 줄이기　'+(gentle?'켬':'끔')+'</button><button data-go="resume" class="main">계속 듣기</button><button data-go="home">처음으로</button>')
 }
 function resume(){
  if(!paused)return;
  ac.resume();paused=false;$('veil').classList.toggle('incoming',state==='phone');callOverlay()
 }
+bindOptions($('panel'),answer);
 $('panel').onclick=e=>{
  const {go,q,phone}=e.target.dataset;
  if(q!==undefined)answer(+q);
@@ -1779,7 +1816,6 @@ if(nightRide){
  const oldIcons=[...keys.children].map(n=>n.querySelector('svg').outerHTML);
  const labels=['끄덕','공감','그래서?','웃기','아니지!'];
  keys.innerHTML=labels.map((v,i)=>'<button data-reply="'+i+'">'+(i===3?laugh:oldIcons[i===4?3:i])+'<span>'+v+'</span><kbd>'+'ASDFE'[i]+'</kbd></button>').join('');
- const askMore=keys.children[2];
  let ride=null,phase='home',modeBefore='',since=0,stamp=0,untilRide=0,tripTime=0,tripStart=0;
  let gripDown=null,holdTime=0,signText='',rattle=null,jingle=null,lastPress=-2;
  let routeMotion=0,prevFrame=0,stopped=false;
@@ -1796,9 +1832,11 @@ if(nightRide){
  function hideModal(){dialog('')}
  function change(next){
   phase=next;since=tripTime;
-  for(const key of keys.children)key.disabled=phase!=='listen';
+  showMisses(ride.cuts,ride.wrong,ride.quiet,ride.miss,true);
+  markResponse();
+  if(phase!=='listen')for(const key of keys.children)key.disabled=true;
   if(next!=='listen'){
-   gripDown=null;grip.hidden=true;showRetry(false)
+   gripDown=null;grip.hidden=true;
   }
   bell.disabled=next!=='listen'||ride?.requested;
   $('pause').hidden=['leave','win','done'].includes(next);
@@ -1815,12 +1853,12 @@ if(nightRide){
  function cutSound(){
   voice?.a.stop();rattle?.a.stop();rattle=null;playingCaption=null
  }
- function lineVoice(id){
+ function lineVoice(id,offset=0){
   const v=rideSpeech[id];
   const gain=id===19?.68:[0,20,27,33,34].includes(id)?1.43:id===42?.77:1;
-  voice?.a.stop();voice=play(v.track,v.start,v.duration,gain,1,0,true);
-  beginCaption(v,voice.when);
-  untilRide=voice.when+v.duration
+  voice?.a.stop();voice=play(v.track,v.start+offset,v.duration-offset,gain,1,0,true);
+  beginCaption(v,voice.when,offset);
+  untilRide=voice.when+v.duration-offset
  }
  function sayThen(id,next,face='normal'){
   cutSound();change('speaking');ride.face=face;ride.next=next;lineVoice(id)
@@ -1829,30 +1867,27 @@ if(nightRide){
  function resetControls(){
   gripDown=null;holdTime=0;grip.hidden=true;grip.classList.remove('holding');
   bell.classList.remove('lit');bell.querySelector('span').textContent='하차벨';
-  lastPress=-2;signText='';showRetry(false)
+  lastPress=-2;signText='';
  }
- function showRetry(on){
-  if(askMore.classList.contains('retry')===on)return;
-  askMore.classList.toggle('retry',on);
-  askMore.querySelector('span').textContent=on?'뭐라고?':labels[2]
- }
- function beginLine(i,replay=false){
+
+ function beginLine(i,offset=null){
   const r=ride;
   if(i===27){finish();return}
-  if(!replay){
-   r.line=i;r.answered=false;r.handOk=false;r.pending=null;r.chosen=-1;r.reheard=false;r.handMiss=false;
+  if(offset===null){
+   r.line=i;r.answered=false;r.handOk=false;r.pending=null;r.chosen=-1;r.handMiss=false;
    r.handStart=r.turns.includes(i)?1.12+Math.random()*.48:Infinity;
    r.noiseStart=r.noise.includes(i)?1.05+Math.random()*.52:Infinity
   }
   r.face=[8,11,16,20,21].includes(i)?'sad':[2,7,14,19,22,26].includes(i)?'happy':'normal';
   cutSound();change('listen');showStation();
   const id=i===0?[0,27,28][destinations.indexOf(r.target)]:i;
-  lineVoice(id);stamp=voice.when;
+  const elapsed=offset??0;
+  lineVoice(id,elapsed);stamp=voice.when-elapsed;lastPress=-2;
   const v=rideSpeech[id];
-  r.open=Math.max(1.8,v.times.at(-1)/100-.26);
-  r.end=v.duration+(i>=24?2.82:2.22);
-  if(!r.reheard&&Number.isFinite(r.noiseStart)){
-   rattle=play(16,20.04,1.48,.98,1,r.noiseStart)
+  r.open=Math.max(1.8,v.times.at(-1)/100-.9);
+  r.end=v.duration+(i>=24?3.55:2.95);
+  if(Number.isFinite(r.noiseStart)&&elapsed<r.noiseStart){
+   rattle=play(16,20.04,1.48,.65,1,r.noiseStart-elapsed)
   }
  }
  async function board(){
@@ -1936,7 +1971,7 @@ if(nightRide){
   sayThen(clip,follow,kind==='quiet'?'sad':'mad')
  }
  function handLive(u){
-  return !ride.handOk&&!ride.handMiss&&u>=ride.handStart&&u<ride.handStart+3.15
+  return !ride.handOk&&!ride.handMiss&&u>=ride.handStart-.18&&u<ride.handStart+3.28
  }
  function grasp(id){
   if(phase!=='listen'||paused||gripDown!==null)return;
@@ -1944,33 +1979,39 @@ if(nightRide){
   if(!handLive(tripTime-stamp))return;
   gripDown=id;holdTime=tripTime;grip.classList.add('holding');touch(18)
  }
- function release(id){
-  if(gripDown===id){gripDown=null;grip.classList.remove('holding')}
+ function checkHold(){
+  if(gripDown===null||tripTime-holdTime<.48)return;
+  ride.handOk=true;ride.face='happy';ride.squeezeAt=tripTime;gripDown=null;
+  play(8,8,.25,.34,1.28);touch([23,65,40])
+ }
+ function release(id,completed=false){
+  if(gripDown!==id)return;
+  if(completed&&!paused&&phase==='listen'){tripTime=now();checkHold()}
+  gripDown=null;grip.classList.remove('holding')
  }
  function reply(k){
   if(phase!=='listen'||paused)return;
   tripTime=now();const u=tripTime-stamp,r=ride;
   if(u>=r.end||tripTime-lastPress<.16)return;
   lastPress=tripTime;
-  if(k===2&&askMore.classList.contains('retry')){
-   r.reheard=true;showRetry(false);beginLine(r.line,true);return
-  }
+
   if(r.answered)return;
   if(u<r.open){
    // Nodding is a silent cue and can never interrupt her.
-   if(k===0){r.nodAt=tripTime;if(!busAnswers[r.line].includes('0')||u<r.open-.7)return}
-   else{r.reheard=r.reheard||u>r.noiseStart;mistake('cuts',29,()=>beginLine(r.line,true));return}
+   if(k===0){r.nodAt=tripTime;if(!busAnswers[r.line].includes('0')||u<1){play(8,8,.2,.15,1.5);return}}
+   else{mistake('cuts',29,()=>beginLine(r.line,u));return}
   }
-  r.answered=true;r.chosen=k;showRetry(false);
+  r.answered=true;r.chosen=k;markResponse(k);
+  if(!Number.isFinite(r.handStart)&&r.line<24)r.end=Math.min(r.end,Math.max(untilRide-stamp+.2,u+.82))
   if(!busAnswers[r.line].includes(String(k))){
    // Finish what she was saying even when the answer is wrong.
-   r.pending=k===3?43:30;r.face='mad';return
+   r.pending=k===3?43:30;r.face='mad';
+   showMisses(r.cuts,r.wrong+1,r.quiet,r.miss,true);return
   }
   r.response=tripTime;r.nodAt=tripTime;
   if(k===1)r.warmth++;if(k===3)r.jokes++;
   r.face=k===4?'shock':'happy';
   play(8,8,.22,.22,k===4?1.1:1.52);
-  if(!Number.isFinite(r.handStart)&&r.line<24)r.end=Math.min(r.end,Math.max(rideSpeech[r.line].duration+.15,u+.82))
  }
  function ring(){
   if(phase!=='listen'||paused||ride.requested)return;
@@ -1988,14 +2029,11 @@ if(nightRide){
   updateCaption(tripTime);const r=ride;
   if(phase==='listen'){
    const u=tripTime-stamp;
-   showRetry(!r.answered&&!r.reheard&&u>r.noiseStart+.26&&u<r.open-.06);
-   if(gripDown!==null&&tripTime-holdTime>=.63){
-    r.handOk=true;r.face='happy';r.squeezeAt=tripTime;gripDown=null;
-    play(8,8,.25,.34,1.28);touch([23,65,40])
-   }
-   if(!r.handOk&&!r.handMiss&&gripDown===null&&u>=r.handStart+3.15){
+   checkHold();
+   if(!r.handOk&&!r.handMiss&&gripDown===null&&u>=r.handStart+3.28){
     r.handMiss=true;r.lastBad=tripTime;r.face='sad';
     if(++r.miss>=2){fail();return}
+    showMisses(r.cuts,r.wrong+Number(!!r.pending),r.quiet,r.miss,true)
    }
    if(u<r.end)return;
    if(r.line>=24&&r.stops[r.line-24]===r.target&&!r.requested){fail();return}
@@ -2018,13 +2056,14 @@ if(nightRide){
   paused=true;modeBefore=phase;release(gripDown);ac.suspend();instructions()
  }
  function instructions(){
-  dialog('<b>N26　·　막차의 비밀</b><h2>잠깐 쉬어 가자</h2><p class="tiny">유나의 말끝에 어울리는 반응을 골라 줘.<br>손을 내밀면 손 위를 꾹 눌러 줘.<br>소음에 묻힌 말은 ‘뭐라고?’로 다시 들어.</p><p class="tiny">전광판에 약속한 곳이 뜨면 하차벨을 눌러.<br>키보드는 손잡기 Space, 하차벨 B</p><button class="setting" data-act="motion">흔들림 줄이기　'+(gentle?'켬':'끔')+'</button><button class="main" data-act="resume">계속 듣기</button><button data-act="home">처음으로</button>')
+  dialog('<b>N26　·　막차의 비밀</b><h2>잠깐 쉬어 가자</h2><p class="tiny">유나의 말끝에 어울리는 반응을 골라 줘.<br>손을 내밀면 손 위를 꾹 눌러 줘.<br>손을 잡은 채 다른 손으로 대답해도 돼.</p><p class="tiny">전광판에 약속한 곳이 뜨면 하차벨을 눌러.<br>키보드는 손잡기 Space, 하차벨 B</p><button class="setting" data-act="motion">흔들림 줄이기　'+(gentle?'켬':'끔')+'</button><button class="main" data-act="resume">계속 듣기</button><button data-act="home">처음으로</button>')
  }
  function continueRide(){
   if(!paused)return;
   ac.resume();paused=false;hideModal();
   if(modeBefore==='question')paintQuiz();if(modeBefore==='phone')message()
  }
+ bindOptions(panel,choose);
  panel.onclick=event=>{
   const {answer,act}=event.target.dataset;
   if(answer!==undefined)choose(+answer);
@@ -2034,15 +2073,15 @@ if(nightRide){
  };
  $('start').onclick=board;$('pause').onclick=pauseRide;
  for(const key of keys.children){
-  key.onpointerdown=e=>{if(e.isPrimary&&e.button===0)reply(+key.dataset.reply)};
+  key.onpointerdown=e=>{if(e.button===0&&(e.isPrimary!==false||gripDown!==null||ride?.handOk))reply(+key.dataset.reply)};
   key.onclick=e=>{if(!e.detail)reply(+key.dataset.reply)}
  }
  bell.onclick=ring;
  grip.onpointerdown=e=>{
-  if(e.button||!e.isPrimary)return;
+  if(e.button||gripDown!==null)return;
   e.preventDefault();grip.setPointerCapture(e.pointerId);grasp(e.pointerId)
  };
- for(const type of ['pointerup','pointercancel','lostpointercapture'])grip.addEventListener(type,e=>release(e.pointerId));
+ for(const type of ['pointerup','pointercancel','lostpointercapture'])grip.addEventListener(type,e=>release(e.pointerId,type==='pointerup'));
  document.addEventListener('keydown',e=>{
   if(e.repeat)return;
   if(e.code==='Escape'){paused?continueRide():pauseRide();return}
@@ -2052,7 +2091,7 @@ if(nightRide){
   if(['1','2','3'].includes(e.key))choose(Number(e.key)-1);
   const k=['KeyA','KeyS','KeyD','KeyF','KeyE'].indexOf(e.code);if(k>=0)reply(k)
  });
- document.addEventListener('keyup',e=>{if(e.code==='Space')release('space')});
+ document.addEventListener('keyup',e=>{if(e.code==='Space')release('space',true)});
  document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseRide()});
  let b={};
  function layout(){
@@ -2078,7 +2117,9 @@ if(nightRide){
   grip.hidden=!visible;if(!visible)return;
   const size=Math.max(84,Math.min(205,196*b.s));
   grip.style.width=size+'px';grip.style.height=size+'px';
-  grip.style.left=b.x+85*b.s+'px';grip.style.top=b.y+174*b.s+'px';
+  const rightEdge=b.pole-bell.offsetWidth/2-4;
+  grip.style.left=Math.min(b.x+85*b.s,rightEdge-size/2)+'px';
+  grip.style.top=Math.min(b.y+174*b.s,b.bottom-19-size/2)+'px';
   grip.classList.toggle('holding',gripDown!==null);
   grip.querySelector('span').textContent=ride.line===ride.turns[0]?'꾹 눌러 줘':'꾹'
  }
