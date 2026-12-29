@@ -42,6 +42,7 @@ header{display:flex;align-items:center;gap:10px;position:absolute;left:max(14px,
 #lower{position:absolute;bottom:calc(var(--foot) + 5px);left:50%;transform:translateX(-50%);width:min(96%,920px);text-align:center}
 #line{position:relative;background:var(--paper);border:4px solid var(--ink);border-radius:23px;padding:23px 18px 17px;box-shadow:0 6px var(--ink);min-height:100px;display:grid;place-items:center}
 #words{font-size:clamp(18px,2.9vh,27px);font-weight:900;word-break:keep-all;text-wrap:balance;line-height:1.4}
+#words::after{content:attr(data-tail);visibility:hidden;user-select:none}
 .who{position:absolute;top:-19px;background:#18745e;color:white;padding:4px 21px;border:3px solid var(--ink);border-radius:30px;font-size:16px;left:18px;transform:rotate(-3deg)}
 
 
@@ -238,6 +239,90 @@ function judge(i,at,key,physical,responded){
  if(responded)return 'repeat';
  if(key===line.best)return 'best';
  return line.also.includes(key)?'also':'wrong'
+}
+</script><script>// Syllable cues in hundredths of a second from the start of each voice slice.
+// Each group is one space-delimited word. A longer gap holds the current text.
+const lineCues=[
+ '24 120 144,164 218,237 257,272,284 293,305 316,329,343 423 442,454 466,484',
+ '30 94,115 217,236 253,265,280 291 303 314,325 335,344 391,404 419,435,446,461,478',
+ '32,48,62 77,95 111,129 188,202,219,241 277,296,317 419,432,444 459,475',
+ '34,45,58 68 81,95,110 182,198,214 227,243,258 305,317,330,340 351,362 373,384,395 444,460,477',
+ '31,46 123,139,154 169,189,211 227,239,252,266 329,347 375,392 414,427 444,458,476',
+ '29,43,58 138,155 172,188,201 219 232 249,266,282 340,351 362,375,387 399,410 421,431,442 453,463,476,486',
+ '30,43 53 66,78,90,102,116 183,196,211 226 237,250 304,325,348 363,383,398 417,433 452,468,483',
+ '36,49 62,75 88,101 114,126 139,152,165 236,252,267,281 299,315,330 414,429,442,456,471',
+ '28,40,53 69,84 139 157,174,190 207,221,233 247,259,272,287 350,363,379 393 423,438,451,469',
+ '28,46 67,84,101 113,129,145 248 271,287,303,318 336,350,362 373 389 405,422 440,461',
+ '28,43 58,73,86 99,114 128,139,151,165,178 330,348 361,374,386 401 422,435,449,465',
+ '31,43,55 67,79,94 107,120,133 213,232 256 315,327 340 355 366,377,388,400 451,466 480',
+ '26 60,75 88,104 148,175 198 269 283,300 315 329,345 395,410 426,439,452 468,485',
+ '33,44,53 66,76 106,122,139 229,249,271 332,346,361,373 387,402 416,428,441 454 467,479',
+ '24 65 78,92,106,122 187,201 216,232 251,270 350 364,375,388 401,415 434,450,468',
+ '36,45,55 64,74 132,145 157 170,185 197,211 422,434,448,464',
+ '24,36 91 112,127,141 220,238,255 323,341,358,371 384,398 417,431 447,460,476',
+ '31,50 129,145,157,172 185,198 226,242,259,275 301,317 375,391 412,424,436,447,457 468,480',
+ '29,45,63,81 171,186 200,214,228,241,253 304,313,322,330 340,348 393,409 425,439,454,470',
+ '47,60 71,83,96 111,123 180 272,286,301,316 393,403 413,424 435,445,456,468',
+ '27 110 127,143 158,174,190 206,222,238 323 333,345,357,369 381 393 408,424 440,455,469,483',
+ '32,44,58 73,88,101,114 128,141,154,168,183 264,289 358 380,397 415,428,442,456,472',
+ '32,45,59 74,88 103,117 133,148 164 179 193,211,226 272,293,315 364,383,400 418,435,451,471',
+ '32 69,84 150 205,220 234,245 257,270,282,297 386,401 415 428,443,455 473'
+];
+const reactionCues={
+ ask:'17,36 95 172 190,214',
+ admit:'131 146,157 169,180 193,206,218,231',
+ cut:'8,26 47 62,83,107 183 200,217 237,255,278',
+ confused:'16 35,54,75 153 171,188 202,216 232,251',
+ shocked:'13 131,151 171,187 203 217,230,244',
+ sorry:'20 66,86 140,171 241 255,270 285,303',
+ mad:'54 64,76,91 107,125,145',
+ what:'20 89 107,125 142 157,175 193,217',
+ crazy:'16,39 68,90 114,139,170',
+ leave:'21,38 59,79 96,114,130 148 170 191,213,234 392 414,430 452,477',
+ listen:'22 175,188 202,216',
+ respond:'80,98 117 135 146 232'
+};
+function makeCaption(text,cues){
+ const words=text.split(' '),groups=cues.split(' ');
+ if(words.length!==groups.length)throw new Error('Caption word mismatch: '+text);
+ const times=[],ends=[];
+ let offset=0;
+ words.forEach((word,i)=>{
+  const syllables=Array.from(word.matchAll(/[가-힣]/g));
+  const stamps=groups[i].split(',').map(Number);
+  if(stamps.length!==syllables.length)throw new Error('Check subtitle cues for '+word);
+  stamps.forEach((stamp,k)=>{
+   if(!(stamp>0)||stamp<=times[times.length-1])throw new Error('Check subtitle order for '+word);
+   times.push(stamp);
+   // Punctuation follows the syllable. Spaces appear with the next word.
+   ends.push(offset+(syllables[k+1]?.index??word.length))
+  });
+  offset+=word.length+1
+ });
+ return {text,times,ends}
+}
+const captions=story.map(({first,last},i)=>makeCaption(first+' '+last,lineCues[i]));
+// When Jun restarts at a phrase boundary, don't display the skipped clause.
+const resumedCaptions=story.map(({first,last},i)=>
+ makeCaption(last,lineCues[i].split(' ').slice(first.split(' ').length).join(' ')));
+let playingCaption=null;
+function beginCaption(track,start,offset=0){
+ playingCaption={track,origin:start-offset,cursor:0};
+ updateCaption(start)
+}
+function updateCaption(now){
+ if(!playingCaption)return;
+ const {track,origin}=playingCaption;
+ let cursor=playingCaption.cursor;
+ while(cursor<track.times.length&&track.times[cursor]<=(now-origin)*100)cursor++;
+ if(cursor===playingCaption.cursor&&playingCaption.drawn)return;
+ playingCaption.cursor=cursor;
+ playingCaption.drawn=true;
+ const end=track.ends[cursor-1]||0;
+ const words=$('words');
+ words.textContent=track.text.slice(0,end);
+ // Reserve the final line breaks so already spoken words stay in place.
+ words.dataset.tail=track.text.slice(end)
 }
 </script><script>// All artwork is drawn at runtime in scene coordinates.
 const $=id=>document.getElementById(id), canvas=$('c'), ink='#321f2c', cream='#fff4d7', peach='#ffbe88';
@@ -509,10 +594,11 @@ function play(n,start=0,dur=0,volume=1,rate=1,delay=0,spoken=false){
  vol.gain.setValueAtTime(vol.gain.value,when+Math.max(.001,dur/rate-.036));vol.gain.linearRampToValueAtTime(0,when+dur/rate);
  a.start(when,start,dur)
  }else{a.loop=true;a.start(when,start)}
- return {a,vol}
+ return {a,vol,when}
 }
-function speak(n,start,len){
+function speak(n,start,len,caption,offset=0){
  voice?.a.stop();voice=play(n,start,len,1,1,0,true)
+ beginCaption(caption,voice.when,offset)
 }
 function slap(){
  const now=ac.currentTime,pitch=.94+Math.random()*.11;
@@ -532,6 +618,8 @@ function slap(){
 }
 
 const retorts={
+ ask:[6,.1,2.72,'아야! 야, 왜 때려?'],
+ admit:[6,16.39,2.68,'아, 그건 내가 잘못했네.'],
  cut:[10,.21,3.28,'아니 이 자식아! 말 끊지 말라고!'],
  confused:[10,3.88,2.93,'이 자식이 뭔 소릴 하는 거야?'],
  shocked:[10,7.68,2.81,'야, 지금 그게 할 소리냐?'],
@@ -543,9 +631,11 @@ const retorts={
  listen:[11,16.43,2.51,'야, 듣고 있어?'],
  respond:[11,19.85,2.79,'대답 좀 해 봐, 어?']
 };
+const reactions=Object.fromEntries(Object.entries(retorts).map(([name,row])=>
+ [name,makeCaption(row[3],reactionCues[name])]));
 function say(name){
- const [track,start,length,words]=retorts[name];
- speak(track,start,length);$('words').textContent=words;until=t+length
+ const [track,start,length]=retorts[name];
+ speak(track,start,length,reactions[name]);until=voice.when+length
 }
 function dialog(s){$('veil').hidden=!s;$('panel').innerHTML=s}
 function changeState(next){
@@ -557,10 +647,7 @@ function changeState(next){
 }
 function stopLine(){
  voice?.a.stop();prop?.a.stop();prop=null;
-}
-function subtitle(u){
- const line=story[idx],text=line.first+(u>=line.cut?' '+line.last:'');
- if($('words').textContent!==text)$('words').textContent=text
+ playingCaption=null
 }
 function actionAge(){return state==='play'?t-actStart:heldAge}
 function advance(){
@@ -576,8 +663,10 @@ function setLine(i,u=0,continuing=false){
  idx=i;lineStart=t-u;changeState('play');
  if(!continuing){responded=false;aside=false;choice=-1;caught=false;actStart=t;heldAge=0}
  else actStart=t-heldAge
- mood=story[i].best===EMPATHY?'low':'normal';subtitle(u);
- if(u<5.55)speak(i>>2,(i%4)*5.75+u,5.55-u);
+ mood=story[i].best===EMPATHY?'low':'normal';
+ const caption=continuing&&u>=story[i].cut?resumedCaptions[i]:captions[i];
+ if(u<5.55)speak(i>>2,(i%4)*5.75+u,5.55-u,caption,u);
+ else beginCaption(caption,t,u);
  if([6,14,18].includes(i)&&u<1&&!continuing)prop=play(9,i===6?4.93:i===14?7.1:2.04,1.9,i===6?.44:i===14?.29:.65,1,1.22-u)
 }
 function silence(){
@@ -604,7 +693,6 @@ function strike(verdict,u){
  if(verdict==='action'){caught=true;resumeAt=u<story[idx].cut?story[idx].cut:7.5}
  else resumeAt=7.5;
  changeState('impact');slap();until=t+.44;
- subtitle(u)
 }
 function act(k){
  if(paused||state!=='play')return;
@@ -624,8 +712,7 @@ function act(k){
  play(8,8,.23,verdict==='best'?.25:.13,k===OBJECT?1.08:1.48)
 }
 function ask(){
- changeState('asking');mood='mad';speak(6,.1,2.72);until=t+2.62;
- $('words').textContent='아야! 야, 왜 때려?'
+ changeState('asking');mood='mad';say('ask')
 }
 function showQuestion(){
  changeState('question');
@@ -646,17 +733,17 @@ function answer(k){
  if(t>=until||choiceOrder[k]!==question.correct){rejectAnswer();return}
  dialog('');
  changeState('reply');mood='low';
- if(question===questions.nose)say('sorry');
- else{speak(6,16.39,2.68);$('words').textContent='아, 그건 내가 잘못했네.';until=t+2.68}
+ say(question===questions.nose?'sorry':'admit')
 }
 function retaliate(){
  changeState('windup');mood='mad';say(['mad','what','crazy'][Math.floor(Math.random()*3)])
 }
 function tick(){
  if(paused)return;
+ updateCaption(t);
  if(state==='play'){
   const u=t-lineStart;
-  if(u<7.5){subtitle(u);return}
+  if(u<7.5)return
   // A genuine mid-sentence nod or a response to a gesture counts once.
   if(!responded&&!aside&&!caught){
    if(antics[idx]&&missedActs===1){advance();return}
