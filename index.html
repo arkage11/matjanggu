@@ -167,16 +167,16 @@ article strong{font-size:38px;color:#d64923}
 const NOD=0, EMPATHY=1, MORE=2, SLAP=3, OBJECT=4;
 const story=[
  {first:"야, 나 어제 민수 결혼식 갔다 왔거든.",last:"너 민수 알지?",cut:3.75,best:NOD,from:4.56,also:[],breath:[3.45,4.34]},
- {first:"와, 근데",last:"요즘 결혼식 한 번 가는 것도 진짜 부담이더라.",cut:1.75,best:EMPATHY,from:4.51,also:[],breath:[1.3,2.14]},
+ {first:"와, 근데",last:"요즘 결혼식 한 번 가는 것도 진짜 부담이더라.",cut:1.75,best:EMPATHY,from:4.51,also:[NOD],breath:[1.3,2.14]},
  {first:"축의금 십만 원에, 기름값에, 톨비에.",last:"허리가 휘어.",cut:3.45,best:EMPATHY,from:4.09,also:[NOD],breath:[2.92,3.59]},
  {first:"그래서 나 이번엔, 축의금 봉투에",last:"영수증도 같이 넣었어. 기름값.",cut:1.65,best:SLAP,from:3.76,also:[]},
  {first:"아니, 민수가 분명히 그랬거든.",last:"너는 몸만 오면 된다고.",cut:3.05,best:OBJECT,from:4.14,also:[MORE],breath:[2.66,3.53]},
  {first:"아무튼, 내가 식권을 두 장 받았어.",last:"여자 친구랑 같이 간다고 그랬거든.",cut:3.23,best:NOD,from:4.37,also:[MORE]},
- {first:"근데 딱 도착했는데 전화가 온 거야.",last:"갑자기 회사에 일이 터졌대.",cut:2.8,best:MORE,from:4.18,also:[EMPATHY],breath:[2.38,3.27]},
- {first:"걔도 진짜 오고 싶어 했는데.",last:"주말에도 일하고, 안쓰럽잖아.",cut:2,best:EMPATHY,from:4.22,also:[],breath:[1.63,2.61]},
+ {first:"근데 딱 도착했는데 전화가 온 거야.",last:"갑자기 회사에 일이 터졌대.",cut:2.8,best:MORE,from:4.18,also:[EMPATHY,NOD],breath:[2.38,3.27]},
+ {first:"걔도 진짜 오고 싶어 했는데.",last:"주말에도 일하고, 안쓰럽잖아.",cut:2,best:EMPATHY,from:4.22,also:[NOD],breath:[1.63,2.61]},
  {first:"그래서 내가 걔 몫까지 맛있게 먹으려고,",last:"접시를 딱 들었는데.",cut:3.25,best:MORE,from:4.11,also:[]},
  {first:"가만 생각해 보니까,",last:"내 주머니에 식권이 한 장 남는 거야.",cut:2.35,best:MORE,from:4.14,also:[NOD],breath:[1.46,2.67]},
- {first:"이게 뷔페가 팔만 원짜리거든?",last:"그냥 버리긴 좀 아깝잖아.",cut:2.95,best:EMPATHY,from:4.16,also:[OBJECT],breath:[1.56,3.35]},
+ {first:"이게 뷔페가 팔만 원짜리거든?",last:"그냥 버리긴 좀 아깝잖아.",cut:2.95,best:NOD,from:4.16,also:[EMPATHY,OBJECT],breath:[1.56,3.35]},
  {first:"그래서 당근에 올렸지.",last:"신부 측 하객 한 분 구합니다. 삼만 원.",cut:1.8,best:SLAP,from:1.23,also:[]},
  {first:"야, 근데 이게 올린 지",last:"일 분도 안 돼서 바로 연락이 왔다?",cut:2.45,best:MORE,from:4.19,also:[]},
  {first:"누군지 알아? 민수야.",last:"신랑이, 입장하다 말고 전화를 한 거야.",cut:2.1,best:MORE,from:4.18,also:[OBJECT]},
@@ -186,7 +186,7 @@ const story=[
  {first:"근데 아까부터 어떤 아저씨가 나를",last:"계속 쳐다보시는 거야.",cut:3.56,best:MORE,from:4.21,also:[]},
  {first:"오시더니,",last:"혹시 당근이세요? 이러시는 거야. 신부 아버님이.",cut:1.45,best:MORE,from:4.39,also:[OBJECT]},
  {first:"나도 모르게 그만,",last:"아, 아버님은 이만 원에 드릴게요.",cut:1.55,best:SLAP,from:4.12,also:[]},
- {first:"아, 나 진짜 식은땀 났잖아.",last:"그 자리에서 한 열 번은 사과했어.",cut:3.05,best:EMPATHY,from:4.29,also:[OBJECT],breath:[2.43,3.37]},
+ {first:"아, 나 진짜 식은땀 났잖아.",last:"그 자리에서 한 열 번은 사과했어.",cut:3.05,best:EMPATHY,from:4.29,also:[NOD,OBJECT],breath:[2.43,3.37]},
  {first:"다행히 아버님이 웃으시면서,",last:"자네 참 장사 잘하겠다고.",cut:2.5,best:NOD,from:4.32,also:[MORE],breath:[1.87,2.88]},
  {first:"그래서 나도 이제 이런 거 안 하려고.",last:"친구가 돈보다 중요하지.",cut:2.7,best:NOD,from:4.25,also:[]},
  {first:"아, 맞다. 너 다음 달에 결혼하지?",last:"식권 몇 장까지 돼?",cut:3.48,best:SLAP,from:4.42,also:[],breath:[2.87,3.97]}
@@ -199,19 +199,32 @@ const antics={
  16:{id:'marker',start:.54,cue:1.46},
  21:{id:'spoon',start:1.17,cue:2.08}
 };
-const questions={
- trash:{correct:0,options:['포장지를 왜 바닥에 버려?','남의 커피를 왜 마셔?','빨대를 왜 두 개나 써?']},
- camera:{correct:1,options:['내 문자를 몰래 봤잖아','뒷자리 손님을 왜 몰래 찍어?','카페에서 통화하지 마']},
- marker:{correct:2,options:['남의 책을 가져왔잖아','계산서에 왜 서명했어?','가게 메뉴판에 낙서하면 어떡해!']},
- spoon:{correct:0,options:['카페 숟가락을 왜 주머니에 넣어?','내 지갑에 손댔잖아','설탕을 너무 많이 넣었어']},
- nose:{correct:2,options:['커피에 손가락을 넣었잖아','민수 얘기 좀 그만해','방금 코 팠잖아. 손부터 씻어!']},
- 3:{correct:0,options:['기름값 영수증을 축의금 봉투에 왜 넣어?','축의금을 너무 적게 냈어','결혼식에 왜 차를 가져가?']},
- 11:{correct:1,options:['축의금을 너무 적게 냈잖아','남의 결혼식 식권을 왜 네가 팔아?','나한테 먼저 팔았어야지']},
- 15:{correct:2,options:['너무 싸게 팔았잖아','신랑한테 전화하면 어떡해','글을 내리랬지, 가격을 내리랬냐?']},
- 19:{correct:0,options:['신부 아버님한테까지 식권을 팔려고?','식권을 왜 돌려줬어?','아버님한테 더 깎아 드려야지']},
- 23:{correct:1,options:['내 결혼 날짜를 잊었잖아','내 결혼식에서도 식권 장사하려고?','내가 언제 너랑 결혼한댔어?']},
- invalid:{correct:-1,options:['아까부터 좀 수상해서','나중에 사고 칠 것 같아서','미안, 손이 먼저 나갔어']}
+const empathyReplies={
+ 1:'부담되겠다',2:'돈 꽤 들었네',6:'당황했겠다',7:'고생이네…',10:'아깝긴 해',20:'놀랐겠다'
 };
+// Keep choices short enough to compare on a phone. Only facts already
+// visible or audible at the first valid strike can identify the answer.
+const questions={
+ trash:{correct:0,options:['포장지를 바닥에 버렸잖아','포장지를 컵에 넣었잖아','포장지를 내게 던졌잖아']},
+ camera:{correct:1,options:['내 얼굴을 몰래 찍었잖아','뒤 손님을 몰래 찍었잖아','내 폰 화면을 몰래 찍었잖아']},
+ marker:{correct:2,options:['메뉴판을 찢었잖아','메뉴판을 챙겼잖아','메뉴판에 낙서했잖아']},
+ spoon:{correct:0,options:['가게 스푼을 챙겼잖아','가게 스푼을 휘었잖아','가게 스푼을 던졌잖아']},
+ nose:{correct:2,options:['손가락으로 이를 쑤셨잖아','손가락으로 귀를 팠잖아','손가락으로 코를 팠잖아']},
+ 3:{correct:0,options:['축의금에 영수증도 넣어?','축의금에서 기름값을 빼?','축의금 대신 영수증만 내?']},
+ 11:{correct:1,options:['식권을 왜 신랑한테 팔아?','식권을 왜 당근에 올려?','식권을 왜 식장 앞에서 팔아?']},
+ 15:{correct:2,options:['왜 오천 원을 더 받아?','왜 오만 원을 깎아 줘?','왜 오천 원을 깎아 줘?']},
+ 19:{correct:0,options:['아버님한테 2만 원에?','아버님한테 3만 원에?','아버님한테 2만 5천 원에?']},
+ 23:{correct:1,options:['내 식권이 얼마냐고?','내 식권이 몇 장이냐고?','내 식권을 어디서 받냐고?']},
+ invalid:{correct:-1,options:['아까 네가 한 말 때문에','방금 네가 한 행동 때문에','네가 뭘 할지 뻔해서']}
+};
+function shuffleChoices(item){
+ const order=item.options.map((_,i)=>i);
+ for(let i=order.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1));
+  [order[i],order[j]]=[order[j],order[i]]
+ }
+ return order
+}
 function judge(i,at,key,physical,responded){
  const line=story[i];
  if(key===SLAP){
@@ -473,6 +486,8 @@ let state='home',paused=false,idx=-1,choice=-1,responded=false,caught=false,miss
 let t=0,hit=-10,no=-10,yes=-10,counter=-10,departed=-1,silences=0,mood='normal',excellent=false;
 let lineStart=0,until=0,resumeAt=0,question=null,lost=false,interrupts=0,errors=0;
 let lastInput=-1,aside=false;
+const ANSWER_SECONDS=3;
+let choiceOrder=[];
 const gain=[1.8,2.9,1.15,1.16,1.55,1.5,1.4,.58,1,1,1.12,.93];
 async function init(){
  if(!ac){
@@ -614,14 +629,22 @@ function ask(){
 }
 function showQuestion(){
  changeState('question');
- dialog('<b>준호가 되묻는다</b><h2>“야, 왜 때려?”</h2>'+question.options.map((a,i)=>'<button data-q="'+i+'">'+(i+1)+'. '+a+'</button>').join(''))
+ choiceOrder=shuffleChoices(question);
+ drawQuestion();
+ until=ac.currentTime+ANSWER_SECONDS
+}
+function drawQuestion(){
+ dialog('<b>준호가 되묻는다</b><h2>“야, 왜 때려?”</h2>'+choiceOrder.map((source,i)=>'<button data-q="'+i+'">'+(i+1)+'. '+question.options[source]+'</button>').join(''))
+}
+function rejectAnswer(){
+ dialog('');no=t;lost=true;retaliate()
 }
 function answer(k){
  if(state!=='question'||paused||!Number.isInteger(k)||k<0||k>=3)return;
+ // Check the deadline on input as well as on animation frames.
+ t=ac.currentTime;
+ if(t>=until||choiceOrder[k]!==question.correct){rejectAnswer();return}
  dialog('');
- if(k!==question.correct){
-  no=t;lost=true;retaliate();return
- }
  changeState('reply');mood='low';
  if(question===questions.nose)say('sorry');
  else{speak(6,16.39,2.68);$('words').textContent='아, 그건 내가 잘못했네.';until=t+2.68}
@@ -649,6 +672,7 @@ function tick(){
  case 'depart':end();break;
  case 'impact':ask();break;
  case 'asking':showQuestion();break;
+ case 'question':rejectAnswer();break;
  case 'warning':
  case 'reply':
   if(resumeAt>=7.5)advance();
@@ -678,12 +702,12 @@ function home(){
 function pause(){
  if(['home','loading','end','owner','windup','counter','farewell','depart'].includes(state)||paused)return;
  paused=true;ac.suspend();
- if(state!=='question')dialog('<b>맞장구</b><h2>잠깐, 커피 한 모금</h2><p>말이 끝나거나 숨을 고를 때 반응해 봐.<br>위로할 땐 공감, 뒷얘기가 궁금하면 그래서?<br>핑계가 뻔하면 아니지!<br>잠깐씩 고개를 끄덕여도 좋아.</p><p>준호가 슬쩍 딴짓을 하는지도 잘 봐.</p><button data-go="resume" class="main">계속 듣기</button><button data-go="home">처음으로</button>')
+ dialog('<b>맞장구</b><h2>잠깐, 커피 한 모금</h2><p>듣고 있다는 표시는 끄덕!<br>준호가 힘들어할 땐 끄덕도 공감도 좋아.<br>뒷얘기가 궁금하면 그래서?<br>핑계가 뻔하면 아니지!</p><p>준호가 슬쩍 딴짓을 하는지도 잘 봐.</p><button data-go="resume" class="main">계속 듣기</button><button data-go="home">처음으로</button>')
 }
-function resume(){if(!paused)return;ac.resume();paused=false;if(state!=='question')dialog('')}
+function resume(){if(!paused)return;ac.resume();paused=false;if(state==='question')drawQuestion();else dialog('')}
 $('panel').onclick=e=>{
  const {go,q}=e.target.dataset;
- if(q!==undefined){resume();answer(+q)}
+ if(q!==undefined)answer(+q)
  if(go==='again')start();if(go==='resume')resume();if(go==='home')home()
 };
 $('start').onclick=start;$('pause').onclick=pause;
@@ -700,7 +724,7 @@ document.addEventListener('keydown',e=>{
  if(e.repeat)return;
  let k=['KeyA','KeyS','KeyD','KeyF','KeyE'].indexOf(e.code);
  if(k>=0)act(k);
- if(state==='question'&&['1','2','3'].includes(e.key)){resume();answer(+e.key-1)}
+ if(state==='question'&&['1','2','3'].includes(e.key))answer(+e.key-1)
  if(e.code==='Escape')paused?resume():pause();
 });
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
@@ -908,7 +932,7 @@ function render(time){
  g.globalAlpha=clamp((1.22-n)*4);
  box(-104,-31,208,62,['#ffdc5a','#ffaba2','#a8e8ca',null,'#c3baff'][choice],30,ink,5);
  p('M-36 28L-47 48L-8 28',['#ffdc5a','#ffaba2','#a8e8ca',null,'#c3baff'][choice],ink,4);
- label(['응, 응!','그렇겠다…','그래서?!',null,'그건 아니지!'][choice],0,10,29,ink);pop()
+ label(['응, 응!',empathyReplies[idx]||'그랬구나…','그래서?!',null,'그건 아니지!'][choice],0,10,29,ink);pop()
  }
  if(intro){star(fx-181,fy-117,20+sin(now*3)*6);star(fx+176,fy+99,27+cos(now*4)*7,cream,.22);star(fx+198,fy+72,11)}
  if(dt>=.065&&dt<.125)box(-60,-60,W/scale+120,H/scale+120,'#fffbc559');
